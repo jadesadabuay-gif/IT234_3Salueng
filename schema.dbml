@@ -1,0 +1,41 @@
+// Smart Dormitory Maintenance - IT234 กลุ่ม 3 สลึง
+// วางโค้ดนี้ที่ https://dbdiagram.io/d เพื่อสร้าง ER Diagram
+
+Table Buildings {
+  building_id   integer [pk, increment]
+  building_name varchar [not null, unique, note: 'ชื่ออาคาร ห้ามซ้ำ']
+  floors        integer [note: 'จำนวนชั้น']
+}
+
+Table Rooms {
+  room_id     integer [pk, increment]
+  building_id integer [not null, ref: > Buildings.building_id]
+  room_number varchar [not null, note: 'เลขห้อง เช่น 101']
+  room_type   varchar [note: 'ห้องเดี่ยว / ห้องคู่ / ห้องสตูดิโอ']
+  status      varchar [note: 'ว่าง / มีผู้เช่า']
+}
+
+Table Tenants {
+  tenant_id  integer [pk, increment]
+  room_id    integer [ref: > Rooms.room_id]
+  full_name  varchar [not null]
+  phone      varchar [not null]
+  student_id varchar [unique, note: 'รหัสนักศึกษา']
+}
+
+Table Technicians {
+  tech_id   integer [pk, increment]
+  tech_name varchar [not null]
+  specialty varchar [not null, note: 'ความเชี่ยวชาญ']
+  phone     varchar
+}
+
+Table Repair_Tickets {
+  ticket_id    integer [pk, increment]
+  room_id      integer [not null, ref: > Rooms.room_id]
+  tenant_id    integer [not null, ref: > Tenants.tenant_id]
+  tech_id      integer [ref: > Technicians.tech_id, note: 'NULL = ยังไม่มอบหมายช่าง']
+  issue_detail varchar [not null]
+  status       varchar [not null, note: 'รอซ่อม / กำลังซ่อม / เสร็จแล้ว']
+  created_date varchar [not null, note: 'YYYY-MM-DD HH:MM']
+}

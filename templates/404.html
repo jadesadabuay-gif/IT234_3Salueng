@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="bg-white border border-line rounded p-10 text-center">
+  <h1 class="text-2xl font-bold mb-2">ไม่พบหน้าที่ต้องการ</h1>
+  <p class="text-steel mb-5">รายการนี้อาจถูกลบไปแล้ว หรือลิงก์ไม่ถูกต้อง</p>
+  <a href="{{ url_for('dashboard') }}" class="bg-signal text-ink font-semibold px-5 py-2 rounded">กลับหน้าภาพรวม</a>
+</div>
+{% endblock %}

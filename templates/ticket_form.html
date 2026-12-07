@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{{ 'แก้ไขใบแจ้งซ่อม' if ticket else 'แจ้งซ่อมใหม่' }} · Smart Dormitory Maintenance{% endblock %}
+{% block content %}
+{% set field = 'w-full rounded border border-line bg-white px-3 py-2' %}
+<h1 class="text-2xl font-bold mb-5">{{ 'แก้ไขใบแจ้งซ่อม #' ~ ticket.ticket_id if ticket else 'แจ้งซ่อมใหม่' }}</h1>
+
+<div class="bg-white border border-line rounded p-6 max-w-2xl">
+{% if ticket %}
+  <dl class="grid grid-cols-[7rem_1fr] gap-y-1 text-sm mb-5 pb-5 border-b border-line">
+    <dt class="text-steel">ตึก / ห้อง</dt><dd>{{ ticket.building_name }} / {{ ticket.room_number }}</dd>
+    <dt class="text-steel">ผู้แจ้ง</dt><dd>{{ ticket.tenant_name }}</dd>
+    <dt class="text-steel">วันที่แจ้ง</dt><dd>{{ ticket.created_date }}</dd>
+  </dl>
+{% endif %}
+
+<form method="post" class="space-y-5">
+  {% if not ticket %}
+  <div>
+    <label for="room_id" class="block text-sm font-medium mb-1">ห้อง</label>
+    <select id="room_id" name="room_id" required class="{{ field }}">
+      <option value="">เลือกห้อง</option>
+      {% for r in rooms %}
+        <option value="{{ r.room_id }}" {{ 'selected' if form.get('room_id') == r.room_id|string }}>{{ r.building_name }} / ห้อง {{ r.room_number }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="tenant_id" class="block text-sm font-medium mb-1">ผู้แจ้ง</label>
+    <select id="tenant_id" name="tenant_id" required class="{{ field }}">
+      <option value="">เลือกผู้แจ้ง</option>
+      {% for t in tenants %}
+        <option value="{{ t.tenant_id }}" data-room="{{ t.room_id }}" {{ 'selected' if form.get('tenant_id') == t.tenant_id|string }}>{{ t.full_name }}</option>
+      {% endfor %}
+    </select>
+    <p class="text-xs text-steel mt-1">เมื่อเลือกห้องแล้ว รายชื่อจะแสดงเฉพาะผู้เช่าของห้องนั้น</p>
+  </div>
+  {% endif %}
+
+  <div>
+    <label for="issue_detail" class="block text-sm font-medium mb-1">อาการเสีย</label>
+    <textarea id="issue_detail" name="issue_detail" rows="4" required class="{{ field }}" placeholder="เช่น แอร์ไม่เย็น มีน้ำหยดจากตัวเครื่อง">{{ form.get('issue_detail', ticket.issue_detail if ticket else '') }}</textarea>
+  </div>
+
+  <div>
+    <label for="tech_id" class="block text-sm font-medium mb-1">ช่างที่รับผิดชอบ</label>
+    {% set sel = form.get('tech_id') if form else '' %}
+    {% set cur = (sel or (current_tech|string if current_tech else '')) %}
+    <select id="tech_id" name="tech_id" class="{{ field }}">
+      <option value="">ยังไม่มอบหมาย</option>
+      {% for tc in techs %}
+        <option value="{{ tc.tech_id }}" {{ 'selected' if cur == tc.tech_id|string }}>{{ tc.tech_name }} ({{ tc.specialty }})</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  {% if ticket %}
+  <div>
+    <label for="status" class="block text-sm font-medium mb-1">สถานะ</label>
+    <select id="status" name="status" class="{{ field }}">
+      {% for s in statuses %}
+        <option value="{{ s }}" {{ 'selected' if (form.get('status') or ticket.status) == s }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% endif %}
+
+  <div class="flex gap-3 pt-2">
+    <button type="submit" class="bg-ink text-white font-semibold px-5 py-2 rounded hover:bg-slate-700">{{ 'บันทึกการแก้ไข' if ticket else 'ส่งใบแจ้งซ่อม' }}</button>
+    <a href="{{ url_for('ticket_detail', ticket_id=ticket.ticket_id) if ticket else url_for('tickets') }}" class="px-5 py-2 rounded border border-line">ยกเลิก</a>
+  </div>
+</form>
+</div>
+
+{% if not ticket %}
+<script>
+  // กรองรายชื่อผู้แจ้งให้ตรงกับห้องที่เลือก
+  const room = document.getElementById('room_id');
+  const tenant = document.getElementById('tenant_id');
+  function filterTenants() {
+    let firstMatch = null, selectedOk = false;
+    for (const opt of tenant.options) {
+      if (!opt.value) continue;
+      const show = !room.value || opt.dataset.room === room.value;
+      opt.hidden = !show; opt.disabled = !show;
+      if (show && !firstMatch) firstMatch = opt;
+      if (show && opt.selected) selectedOk = true;
+    }
+    if (!selectedOk) tenant.value = (room.value && firstMatch) ? firstMatch.value : '';
+  }
+  room.addEventListener('change', filterTenants);
+  filterTenants();
+</script>
+{% endif %}
+{% endblock %}

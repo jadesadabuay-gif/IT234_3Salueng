@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}ผู้เช่า · Smart Dormitory Maintenance{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-5">รายชื่อผู้เช่า</h1>
+<div class="overflow-x-auto bg-white rounded border border-line">
+  <table class="w-full text-sm text-left">
+    <thead class="bg-slate-50 text-steel"><tr>
+      <th class="px-4 py-3">รหัสนักศึกษา</th><th class="px-4 py-3">ชื่อ-นามสกุล</th><th class="px-4 py-3">เบอร์โทร</th>
+      <th class="px-4 py-3">ตึก</th><th class="px-4 py-3">ห้อง</th><th class="px-4 py-3">ประเภทห้อง</th></tr></thead>
+    <tbody class="divide-y divide-line">
+      {% for r in rows %}
+      <tr class="hover:bg-slate-50">
+        <td class="px-4 py-3">{{ r.student_id or '-' }}</td><td class="px-4 py-3">{{ r.full_name }}</td><td class="px-4 py-3">{{ r.phone }}</td>
+        <td class="px-4 py-3">{{ r.building_name or '-' }}</td><td class="px-4 py-3">{{ r.room_number or '-' }}</td><td class="px-4 py-3">{{ r.room_type or '-' }}</td>
+      </tr>
+      {% else %}<tr><td colspan="6" class="px-4 py-10 text-center text-steel">ยังไม่มีข้อมูลผู้เช่า</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="text-xs text-steel mt-2">ข้อมูลจากการ JOIN ตาราง Tenants, Rooms และ Buildings</p>
+{% endblock %}

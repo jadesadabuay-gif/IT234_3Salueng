@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ticket_table %}
+{% block title %}ภาพรวม · Smart Dormitory Maintenance{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-3 mb-6">
+  <h1 class="text-2xl font-bold">ภาพรวมงานซ่อม</h1>
+  <a href="{{ url_for('ticket_new') }}" class="bg-signal text-ink font-semibold px-4 py-2 rounded hover:brightness-95">แจ้งซ่อมใหม่</a>
+</div>
+
+<section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10" aria-label="สรุปยอด">
+  <a href="{{ url_for('tickets') }}" class="bg-ink text-white rounded p-5">
+    <p class="text-sm text-slate-300">ใบแจ้งซ่อมทั้งหมด</p>
+    <p class="text-4xl font-bold mt-1">{{ total }}</p>
+  </a>
+  <a href="{{ url_for('tickets', status='รอซ่อม') }}" class="bg-white border border-line border-l-8 border-l-red-600 rounded p-5">
+    <p class="text-sm text-steel">รอซ่อม</p>
+    <p class="text-4xl font-bold mt-1">{{ counts['รอซ่อม'] }}</p>
+  </a>
+  <a href="{{ url_for('tickets', status='กำลังซ่อม') }}" class="bg-white border border-line border-l-8 border-l-signal rounded p-5">
+    <p class="text-sm text-steel">กำลังซ่อม</p>
+    <p class="text-4xl font-bold mt-1">{{ counts['กำลังซ่อม'] }}</p>
+  </a>
+  <a href="{{ url_for('tickets', status='เสร็จแล้ว') }}" class="bg-white border border-line border-l-8 border-l-green-600 rounded p-5">
+    <p class="text-sm text-steel">เสร็จแล้ว</p>
+    <p class="text-4xl font-bold mt-1">{{ counts['เสร็จแล้ว'] }}</p>
+  </a>
+</section>
+
+<section>
+  <div class="flex items-center justify-between mb-3">
+    <h2 class="text-lg font-semibold">รายการแจ้งซ่อมล่าสุด</h2>
+    <a class="text-sm text-teal-700 underline" href="{{ url_for('tickets') }}">ดูทั้งหมด</a>
+  </div>
+  {{ ticket_table(latest) }}
+  <p class="text-xs text-steel mt-2">ข้อมูลจากการ JOIN ตาราง Repair_Tickets, Rooms, Buildings, Tenants และ Technicians</p>
+</section>
+{% endblock %}

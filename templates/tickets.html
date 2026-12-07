@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ticket_table %}
+{% block title %}ใบแจ้งซ่อม · Smart Dormitory Maintenance{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-3 mb-5">
+  <h1 class="text-2xl font-bold">ใบแจ้งซ่อม</h1>
+  <a href="{{ url_for('ticket_new') }}" class="bg-signal text-ink font-semibold px-4 py-2 rounded hover:brightness-95">แจ้งซ่อมใหม่</a>
+</div>
+<div class="flex flex-wrap gap-2 mb-4 text-sm">
+  <a href="{{ url_for('tickets') }}" class="px-3 py-1.5 rounded border {{ 'bg-ink text-white border-ink' if not current else 'bg-white border-line' }}">ทั้งหมด</a>
+  {% for s in statuses %}
+    <a href="{{ url_for('tickets', status=s) }}" class="px-3 py-1.5 rounded border {{ 'bg-ink text-white border-ink' if current == s else 'bg-white border-line' }}">{{ s }}</a>
+  {% endfor %}
+</div>
+{{ ticket_table(tickets) }}
+{% endblock %}

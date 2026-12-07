@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Smart Dormitory Maintenance{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        fontFamily: { sans: ['"IBM Plex Sans Thai"', 'Sarabun', 'system-ui', 'sans-serif'] },
+        colors: { ink: '#1E2A32', signal: '#F2B705', steel: '#5B6B76', mist: '#F3F5F7', line: '#DDE3E8', teal: { 700: '#0F6B73' } }
+      } }
+    }
+  </script>
+  <style>
+    .hazard { height: 8px; background: repeating-linear-gradient(-45deg, #F2B705 0 12px, #1E2A32 12px 24px); }
+    :focus-visible { outline: 3px solid #0F6B73; outline-offset: 2px; }
+  </style>
+</head>
+<body class="bg-mist text-ink font-sans min-h-screen flex flex-col">
+{% from "_macros.html" import badge %}
+
+<header class="bg-ink text-white">
+  <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+    <a href="{{ url_for('dashboard') }}" class="leading-tight">
+      <span class="block text-xl font-bold">Smart Dormitory Maintenance</span>
+      <span class="block text-sm text-slate-300">ระบบแจ้งซ่อมและบริการหอพักนักศึกษา</span>
+    </a>
+    <nav class="flex flex-wrap gap-1 text-sm" aria-label="เมนูหลัก">
+      {% set items = [('dashboard','ภาพรวม'),('tickets','ใบแจ้งซ่อม'),('tenants','ผู้เช่า'),('rooms','ห้องพัก'),('buildings','อาคาร'),('technicians','ช่าง')] %}
+      {% for ep, label in items %}
+        <a href="{{ url_for(ep) }}"
+           class="px-3 py-2 rounded {{ 'bg-signal text-ink font-semibold' if request.endpoint == ep or (ep=='tickets' and request.endpoint and request.endpoint.startswith('ticket')) else 'hover:bg-white/10' }}">{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+  <div class="hazard" aria-hidden="true"></div>
+</header>
+
+<main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div role="status" class="mb-5 rounded border px-4 py-3 text-sm {{ 'bg-green-50 border-green-300 text-green-900' if cat=='success' else 'bg-red-50 border-red-300 text-red-900' }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="bg-ink text-slate-300 text-sm">
+  <div class="hazard" aria-hidden="true"></div>
+  <div class="max-w-6xl mx-auto px-4 py-5 flex flex-wrap justify-between gap-2">
+    <span>Smart Dormitory Maintenance – ระบบแจ้งซ่อมและบริการหอพักนักศึกษา</span>
+    <span>IT234 Introduction to Database · จัดทำโดย <strong class="text-white">กลุ่ม 3 สลึง</strong></span>
+  </div>
+</footer>
+</body>
+</html>

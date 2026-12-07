@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge %}
+{% block title %}ใบแจ้งซ่อม #{{ t.ticket_id }} · Smart Dormitory Maintenance{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-center gap-3 mb-5">
+  <h1 class="text-2xl font-bold">ใบแจ้งซ่อม #{{ t.ticket_id }}</h1>
+  {{ badge(t.status) }}
+</div>
+<div class="bg-white border border-line rounded p-6 max-w-2xl">
+  <dl class="grid grid-cols-[8rem_1fr] gap-y-3 text-sm">
+    <dt class="text-steel">ตึก / ห้อง</dt><dd>{{ t.building_name }} / ห้อง {{ t.room_number }}</dd>
+    <dt class="text-steel">ผู้แจ้ง</dt><dd>{{ t.tenant_name }} <span class="text-steel">({{ t.tenant_phone }})</span></dd>
+    <dt class="text-steel">อาการเสีย</dt><dd>{{ t.issue_detail }}</dd>
+    <dt class="text-steel">ช่าง</dt>
+    <dd>{% if t.tech_name %}{{ t.tech_name }} <span class="text-steel">({{ t.specialty }})</span>{% else %}ยังไม่มอบหมาย{% endif %}</dd>
+    <dt class="text-steel">วันที่แจ้ง</dt><dd>{{ t.created_date }}</dd>
+  </dl>
+
+  <div class="flex flex-wrap gap-3 mt-6 pt-5 border-t border-line">
+    <a href="{{ url_for('ticket_edit', ticket_id=t.ticket_id) }}" class="bg-ink text-white font-semibold px-5 py-2 rounded hover:bg-slate-700">แก้ไข</a>
+    <a href="{{ url_for('tickets') }}" class="px-5 py-2 rounded border border-line">กลับไปรายการ</a>
+    <form method="post" action="{{ url_for('ticket_delete', ticket_id=t.ticket_id) }}" class="ml-auto"
+          onsubmit="return confirm('ลบใบแจ้งซ่อม #{{ t.ticket_id }} ถาวรหรือไม่?');">
+      <button type="submit" class="px-5 py-2 rounded border border-red-300 text-red-700 hover:bg-red-50">ลบ</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
